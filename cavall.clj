@@ -1,3 +1,5 @@
+;Daniel Cebrián Segura i Arnau Miret Barrull
+
 (defn dins [[x y]]
   (and (< x 9) (< y 9) (>= x 1) (>= y 1)))
 
