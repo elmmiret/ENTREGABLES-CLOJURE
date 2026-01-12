@@ -1,0 +1,205 @@
+MIN y MAX --> min x y & more ---- max x y & more
+    - resultat : retorna el valor minim o maxim (depen de la funció) del valors passats per parametre (usar apply si es vol trobar el minim o maxim d'una seq)
+
+MIN_KEY --> min-key k x & more
+    - k : funció que transforma cada element en un número (criteri de comparació)
+    - x & more : son els elements que vols comparar (van per separat, així que si els tenim en un conjunt, hem de fer servir apply al principi)
+    - resultat : retorna l'element original (no l'obtingut amb k) que ha donat el valor més baix en aplicar k.
+    (punts_amb_clausures_2)
+
+PARCIAL --> partial f arg1 arg2 arg3 & more
+    - Crea una nova funció que té alguns arguments ja "fixats" d'una funció original
+    - f : funció que, per exemple, té 2 arguments (f arg1 arg2)
+    - Usem partial per a passar-li la funció f i el primer argument arg1.
+    - Això retorna una nova funció que només espera l'argument arg2.
+    - Quan crides aquesta nova funció amb arg2, internament executa (f arg1 arg2)
+    (map (partial + 5) numeros numeros) --> si map = [1 2 3], retorna una llista [7 9 11] --> [(+ 5 1 1) (+ 5 2 2) (+ 5 3 3)]
+
+MAP --> map f coll1 coll2 & colls
+    - f : funció que s'aplica a tots els primers elements de totes les sequencies, dsp als segons, etc.
+    - resultat : una sequencia (lazy) resultat d'aplicar f al set de primers elements de cada coll, seguit d'aplicar-ho als segons, etc.
+    -- funció f ha de poder acceptar numero-de-colls arguments, sinó donarà error.
+    (punts_amb_clausures_2)
+
+APPLY --> apply f arg1 arg2 arg2 ... llista-final
+    - serveix per a "desempaquetar" elements d'una sequencia si els volem aplicar a una funció que només accepta elemets separats.
+    - f : funció que s'aplicarà a tots els arguments de les sequencies que li passem.
+    - resultat : l'obtingut d'aplicar f amb tots els elements "desempaquetats" d'arg1, per exemple
+    (punts_amb_clausures_2)
+
+INTO --> into to from
+    - to : estructura on s'ha d'incorporar from.
+    - from : estructura que s'ha d'incorporar a to.
+    - resultat : retorna l'estructura to amb els elememts de from incorporats.
+    (realment usa la funció conj, aixi que si to es un vector i from una llista, l'ordre serà el mateix,
+    però si to és una llista i from és un vector, l'ordre s'invertirà)
+
+CONJ --> conj coll x & xs
+    - coll : sequencia o collection a la que se li afegiran els elements xs.
+    - result : nova collection amb els elements xs afegits a coll (si coll es nil, per default posa una llista)
+    (si coll és una llista, s'afegeix al davant)
+    (si coll és un vector o altre, s'afegeix al darrere)
+    (si coll és un set, es col·loca on correspon, en ordre)
+
+FILTER --> filter pred coll
+    - pred : funció que s'aplica a tots els elements de coll.
+    - coll : collection d'elements als que se li aplicarà la funció pred.
+    - resultat : retorna una sequencia amb els elements de coll que han donat true a la funció pred.
+
+LIST --> list & items
+    - resultat : crea una nova llista que conté items (items van per separat, no amb una llista) (es pot usar map per aplicar-ho a una llista)
+
+ATOM --> (atom x & options)
+    - result : crea un Atom amb el valor inicial
+    - @atom : retorna el valor de l'atom
+    - exemples:
+        - (def personatge (atom {:nom "Maria" :nivell 20 :or 100})) amb diccionari com a valor
+        - (atom 0) amb 0 com a valor
+        - @personatge --> {:nom "Maria", :nivell 20, :or 100}
+        - :nom @personatge --> "Maria"
+        - (let [{:keys [nom nivell or]} @personatge]) --> assigna a les variables el valor de les keys de personatge amb el mateix nom que estan declarades
+
+SWAP! --> swap! atom f & args 
+    - atom : atom que li volem editar el valor.
+    - f : funció que se li aplicarà al valor de l'àtom (pot necessitar arguments addicionals) i editarà el valor de l'àtom amb el que retorni.
+    - resultat : a atom se li edita el seu valor (atòmicament) i la funció swap! retorna el valor que ha estat "swapped in".
+    - exemples complexos:
+        - (swap! atom f ) --> (swap! p assoc :x (first args)) --> first es la funció i args la llista 
+        - (swap! atom f ) --> (swap! p update :x first args) --> first es la funció i args la llista
+
+UPDATE --> update m k f & more
+    - m : estructura a updatejar.
+    - k : key que es vol updatejar.
+    - f : funció que agafarà el valor antic indicat i els arguments extra donats i retornarà el nou valor
+    - result : retorna una nova estructura (com la passada) però actualitzada.
+    (a la funció swap! es pot veure com usar update per a una clau concreta d'un àtom)
+
+ASSOC --> assoc map key val 
+    - map : collection a la que se li vol associar un valor
+    - key : índex o key (si map és un diccionari) al que se li vol associar el valor
+    - val : valor que es vol associar
+    - resultat : retorna un nou map igual, pero amb el nou valor associat
+    - exemple:
+        - (assoc [1 2 3] 0 10) --> [10 2 3]
+    (a la funció swap! es pot veure com usar assoc per a una clau concreta d'un àtom)
+
+DO --> do ...
+    - Evalúa totes les expressions en ordre i retorna el valor de l'última (sinó hi ha expressions, retorna nil)
+    - exemple:
+        - (if (> 2 1)
+            (do
+            (println "2 greater than 1")
+            true))
+
+            ;; => "2 greater than 1"
+            ;; => true
+
+COMP --> comp f g & fs 
+    - resultat : afaga un conjunt de funcions fs i retorna una funció que és la composició d'aquestes fs
+    (cavall)
+
+COND --> cond & clauses (ha d'acabar amb :else)
+    - clauses: 
+
+CASE --> case e & clauses
+
+CONCAT --> concat x y & zs
+    - result : retorna una sequencia (lazy) representant la concatenació dels elements proveïts per les collections (en una llista, si no s'usa into)
+
+COUNT --> count coll
+    - resultat : retorna el numero d'elements de la coll
+
+QUOT --> quot x y
+    - resultat : retorna el quocient de dividir x / y
+    - exemple:
+        - (quot 10 3) --> 3
+        - (quot 11 3) --> 3
+        - (quot 12 3) --> 4
+        - (quot 10 -3) --> -3
+        - (quot 10 0) --> error
+
+NTH --> nth coll index err_msg
+    - coll : collection de la que es vol teure un valor
+    - index : índex de coll del que es vol saber el seu valor
+    - err_msg : missatge per si l'índex no existeix a la coll
+    - resultat : valor de l'index de la collection
+
+CONS --> cons x seq 
+    - resultat : retorna una sequencia on x es el primer element i seq la resta
+
+SUBVEC --> subvec v start end?
+    - resultat : retorna un vector amb els elements de v desde start (inclós) fins a final (exclós)
+    - exemple:
+        - (subvec [1 2 3 4 5 6 7] 2) --> [3 4 5 6 7]
+        - (subvec [1 2 3 4 5 6 7] 2 4) --> [3 4]
+
+REDUCE --> reduce f init? coll
+    - f : funció que s'aplicarà a tots els valors de coll
+    - init : valor inicial que afagarà f (opcional)
+    - coll : collection dels valors als que volem aplicar false
+    - result : resultat d'aplicar:
+                    - primer : f sobre init (si existeix) i el primer valor de coll
+                    - segon : f sobre el resultat de f al pas anterior i el segon valor de coll
+                    - així fins a no tenir més valor a coll
+                    (en realitat depen del nombre de parametres que accepti f, pero normalment és així)
+
+REDUCTIONS --> reductions f init? coll
+    - f : funció que s'aplicarà a tots els valors de coll
+    - init : valor inicial que agafarà f (opcional)
+    - coll : collection dels valors als que volem aplicar f
+    - result : sequencia (lazy) dels valors intermitjos de reductions
+    -exemple :
+        - (reductions + [1 2 3]) --> (1 3 6)
+        - (reductions conj [] '(1 2 3)) --> ([] [1] [1 2] [1 2 3])
+
+FUNCIONS FOLD --> foldl / foldr / fold
+
+        FOLDL -->
+        (defn foldl [f x0 s]                
+            (if (empty? s) x0             
+                (let [[cap & cua] s]
+                    (recur f (f x0 cap) cua))))
+
+        FOLDR -->
+        (defn foldr [f x0 s]
+            (if (empty? s) x0
+                (let [[cap & cua] s]
+                    (f cap (foldr f x0 cua)))))
+
+        FOLD --> exactament que foldr
+        (def fold foldr)
+
+FLIP --> 
+    (defn flip [ff]
+        (fn [x y] ff y x))
+
+PEEK --> peek coll
+    - coll : collection de valors
+    - result : 
+        - si coll es un vector, retorna l'últim valor
+        - si coll es una llista, retorna el primer valor
+        - si coll està buida, retorna nil
+
+EVERY? --> every? pred coll
+    - pred : funció que s'evaluarà a cada valor de coll
+    - coll : collection que ens volem assegurar que tots els seus elements passin la funció pred
+    - result : 
+        - true : si tots els elements de coll retornen true a la funció pred
+        - false : si tots els elements de coll retornen false a la funció pred
+
+STR --> str x & ys
+    - result : retorna la concatenació dels valors (individuals) o collections (valors interns) que se li passin com a paràmetre, a un únic string
+               ho aplica individualmenet així que si es volen els valors d'una collection en un string, s'ha d'usar apply
+    - exemple:
+        - (str 1 2 3) --> "123"
+        - (str apply [1 2 3]) --> "123"
+        - (str [1 2 3]) --> "[1 2 3]"
+        - (str) --> ""
+    
+TRAMPOLINE -->
+    (defn trampoline
+        ([f] (let [ret (f)]
+                (if (fn? ret)
+                (recur ret)
+                ret)))
+        ([f & args] (trampoline #(apply f args))))
