@@ -254,4 +254,18 @@ ITERATE --> iterate f x
         - (iterate inc 5) --> (5 6 7 8 9 10 11 12 13 14 15 ... n ... )
 
 
-    
+RANGE --> (range) (range end) (range start end) (range start end step)
+        Returns a lazy seq of nums from start (inclusive) to end
+        (exclusive), by step, where start defaults to 0, step to 1, and end to
+        infinity. When step is equal to 0, returns an infinite sequence of
+        start. When start is equal to end, returns empty list.
+
+FOR --> (for seq-exprs body-expr)
+        List comprehension. Takes a vector of one or more
+        binding-form/collection-expr pairs, each followed by zero or more
+        modifiers, and yields a lazy sequence of evaluations of expr.
+        Collections are iterated in a nested fashion, rightmost fastest,
+        and nested coll-exprs can refer to bindings created in prior
+        binding-forms.  Supported modifiers are: :let [binding-form expr ...],
+        :while test, :when test.
+        (take 100 (for [x (range 100000000) y (range 1000000) :while (< y x)] [x y]))
