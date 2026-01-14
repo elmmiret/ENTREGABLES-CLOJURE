@@ -28,7 +28,9 @@ APPLY --> apply f arg1 arg2 arg2 ... llista-final
     (punts_amb_clausures_2)
 
 INTO --> into to from
+         into to xfrom from (per a transducers) 
     - to : estructura on s'ha d'incorporar from.
+    - xfrom : funció que intercepta els elements de from i aplica els aplica la seva implementació
     - from : estructura que s'ha d'incorporar a to.
     - resultat : retorna l'estructura to amb els elememts de from incorporats.
     (realment usa la funció conj, aixi que si to es un vector i from una llista, l'ordre serà el mateix,
@@ -45,6 +47,7 @@ FILTER --> filter pred coll
     - pred : funció que s'aplica a tots els elements de coll.
     - coll : collection d'elements als que se li aplicarà la funció pred.
     - resultat : retorna una sequencia amb els elements de coll que han donat true a la funció pred.
+                 Si no hi ha coll, retorna un transducer (una funció)
 
 LIST --> list & items
     - resultat : crea una nova llista que conté items (items van per separat, no amb una llista) (es pot usar map per aplicar-ho a una llista)
@@ -105,6 +108,11 @@ CASE --> case e & clauses
 
 CONCAT --> concat x y & zs
     - result : retorna una sequencia (lazy) representant la concatenació dels elements proveïts per les collections (en una llista, si no s'usa into)
+
+MAPCAT --> mapcat f & colls?
+    - resultat : retorna el resultat d'aplicar concat al resultat d'aplicar map a f i a les colls passades (que son opcionals).
+                 retorna un transducer quan no s'han passat colls, es a dir, (mapcat f) !!!!!!!!! ÚTIL PER ALS TRANSDUCERS
+    (cavall)
 
 COUNT --> count coll
     - resultat : retorna el numero d'elements de la coll
@@ -203,3 +211,47 @@ TRAMPOLINE -->
                 (recur ret)
                 ret)))
         ([f & args] (trampoline #(apply f args))))
+
+STR/SPLIT --> str/split s re limit?
+    - s : string que volem separar
+    - re : el que volem que clojure busqui per a separar s per allà
+    - limit : (opcional) limit d'elements d's que volem obtenir
+    - result : retorna un vector de les parts (si separem per #" " espais, aquest no es retornaran al vector retornat)
+    - exemple : 
+        - (str/split "Clojure is awesome!" #" ") --> ["Clojure" "is" "awesome!"]
+        - (str/split "Clojure is awesome!" #" " 2) --> ["Clojure" "is"]
+        - (str/split " something and ACamelName " #"(?=[A-Z])") --> [" something and " "A" "Camel" "Name "]
+    
+TRANSDUCE --> transduce xform f coll || transduce xfrom f init coll
+    -  resultat : 
+
+SORT -->
+
+SORT-BY --> sort-by keyfn coll || sort-by keyfn comp coll
+    - keyfn : funció que determinarà l'ordre després d'aplicar-se a tots els elements de coll
+    - comp : (opcional) operació que s'aplica als elements obtinguts per keyfn i que influeix en el sorting
+    - coll : collection d'elements que volem ordenar
+    - resultat : sequencia ordenada dels elements de coll
+    - exemple :
+        - (sort-by count ["aaa" "bb" "c"]) --> ("c" "bb" "aaa")
+        - (sort-by first > [[1 2] [2 2] [2 3]]) --> ([2 2] [2 3] [1 2])
+
+LAZY-SEQ --> lazy-seq & body
+    - resultat : afaga un body d'expressions que retorna una ISeq o nil, 
+               i produeix un objecte sequenciable que invocarà el body només la primera vegada que la sequencia sigui cridada, 
+               i guardarà a cache el resultat i el retornarà en totes les subseguents crides a seq.
+    - exemple :
+        - (defn positive-numbers 
+	        ([] (positive-numbers 1))
+	        ([n] (lazy-seq (cons n (positive-numbers (inc n)))))) --> #'user/positive-numbers
+
+          (take 5 (positive-numbers)) --> (1 2 3 4 5)
+
+ITERATE --> iterate f x
+    - f : funció que s'anirà aplicant a x iterativament (no ha de tenir efectes secundaris)
+    - result : retorna una lazy sequence of : (x, f(x), f(f(x)), ... )
+    - exemple :
+        - (iterate inc 5) --> (5 6 7 8 9 10 11 12 13 14 15 ... n ... )
+
+
+    
